@@ -24,7 +24,7 @@
     "test": "clear && ava",
     "clean": "rm -rf ./dist",
     "build": "node --run clean && node --run build:mjs && node --run build:def",
-    "build:mjs": "bb-path-alias build ./tsconfig.build.json",
+    "build:mjs": "bleed build --config ./tsconfig.build.json",
     "build:def": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "prepare": "node --run build"
   },
@@ -36,12 +36,12 @@
     "ava"
   ],
   "devDependencies": {
-    "@bleed-believer/path-alias": "^2.3.2",
-    "@inquirer/prompts": "^7.8.3",
-    "@types/node": "^24.1.0",
+    "@bleed-believer/cli": "^0.0.1-alpha.0",
+    "@inquirer/prompts": "^8.0.1",
+    "@types/node": "^24.10.1",
     "ava": "^6.4.1",
     "docs": "^0.3.2-canary.0",
     "tsc-alias": "^1.8.16",
-    "typescript": "^5.8.3"
+    "typescript": "^5.9.3"
   }
 }
