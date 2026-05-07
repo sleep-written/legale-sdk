@@ -8,13 +8,14 @@
 
         "outDir": "./dist",
         "rootDir": "./src",
-        "baseUrl": "./src",
         "sourceMap": true,
         "removeComments": false,
 
         "paths": {
-            "@tool/*": [ "./tool/*" ],
-            "@/*": [ "./*" ]
-        }
+            "@tool/*": [ "./src/tool/*" ],
+            "@/*": [ "./src/*" ]
+        },
+
+        "types": [ "node" ]
     }
 }
