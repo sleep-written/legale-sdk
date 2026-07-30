@@ -1,13 +1,14 @@
 {
     "extends": "./tsconfig.json",
+    "exclude": [
+        "src/**/*.test.ts",
+        "node_modules",
+        "dist"
+    ],
     "compilerOptions": {
         "sourceMap": false,
         "declaration": true,
         "removeComments": false,
         "emitDeclarationOnly": true
-    },
-    "exclude": [
-        "./**/*.test.ts",
-        "./src/test.ts"
-    ]
+    }
 }

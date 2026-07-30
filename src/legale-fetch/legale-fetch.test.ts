@@ -59,13 +59,37 @@ test('Test get request in "/hello/world" → failed response', async t => {
     }
 
     const legaleFetch = new LegaleFetch(inject);
-    await t.throwsAsync(
+    const err = await t.throwsAsync(
         () => legaleFetch.fetchJSON('hello/world'),
-        {
-            message: 'Failed request by pendejo',
-            instanceOf: FailedFetchResponseError,
-        }
+        { instanceOf: FailedFetchResponseError }
     );
+
+    t.true(err.message.startsWith('Failed request by pendejo'));
+    t.is(err.status, 404);
+    t.is(err.path, 'hello/world');
+    t.is(err.method, 'get');
+});
+
+test('Test post request in "/hello/world" → failed response carries the request method', async t => {
+    const inject: LegaleFetchInject = {
+        test: true,
+        toJSONCamelCase: x => x,
+        toJSONSnakeCase: x => x,
+        fetch: fetchFactory(() => ({
+            ok: false,
+            status: 500,
+            json: () => Promise.resolve({ message: 'Failed request by pendejo' })
+        }))
+    }
+
+    const legaleFetch = new LegaleFetch(inject);
+    const err = await t.throwsAsync(
+        () => legaleFetch.fetchJSON('hello/world', { method: 'post' }),
+        { instanceOf: FailedFetchResponseError }
+    );
+
+    t.is(err.path, 'hello/world');
+    t.is(err.method, 'post');
 });
 
 test('Test get request in "/hello/world" → failed Response.json()', async t => {
@@ -79,13 +103,15 @@ test('Test get request in "/hello/world" → failed Response.json()', async t =>
     }
 
     const legaleFetch = new LegaleFetch(inject);
-    await t.throwsAsync(
+    const err = await t.throwsAsync(
         () => legaleFetch.fetchJSON('hello/world'),
-        {
-            message: `The json fetch response function has failed`,
-            instanceOf: FailedFetchResponseError,
-        }
+        { instanceOf: FailedFetchResponseError }
     );
+
+    t.true(err.message.startsWith('The json fetch response function has failed'));
+    t.is(err.path, 'hello/world');
+    t.is(err.method, 'get');
+    t.is((err.cause as Error)?.message, 'Perreo ijoeputa');
 });
 
 test('Test get request in "/hello/world" → failed `toJSONCamelCase` function', async t => {
@@ -99,13 +125,15 @@ test('Test get request in "/hello/world" → failed `toJSONCamelCase` function',
     }
 
     const legaleFetch = new LegaleFetch(inject);
-    await t.throwsAsync(
+    const err = await t.throwsAsync(
         () => legaleFetch.fetchJSON('hello/world'),
-        {
-            message: 'The function `toJSONCamelCase` has been failed',
-            instanceOf: FailedFetchResponseError,
-        }
+        { instanceOf: FailedFetchResponseError }
     );
+
+    t.true(err.message.startsWith('The function `toJSONCamelCase` has been failed'));
+    t.is(err.path, 'hello/world');
+    t.is(err.method, 'get');
+    t.is((err.cause as Error)?.message, 'Perreo ijoeputa');
 });
 
 test('Test get request in "/hello/world" → failed `toJSONSnakeCase` function', async t => {
@@ -160,13 +188,15 @@ test('Test get request in "/hello/world" → failed Buffer capture', async t => 
     }
 
     const legaleFetch = new LegaleFetch(inject);
-    await t.throwsAsync(
+    const err = await t.throwsAsync(
         () => legaleFetch.fetchBuffer('hello/world'),
-        {
-            message: 'Cannot extract the buffer from response',
-            instanceOf: FailedFetchResponseError
-        }
-    )
+        { instanceOf: FailedFetchResponseError }
+    );
+
+    t.true(err.message.startsWith('Cannot extract the buffer from response'));
+    t.is(err.path, 'hello/world');
+    t.is(err.method, 'get');
+    t.is((err.cause as Error)?.message, 'caca');
 });
 
 test('Test get request in "/hello/world" → Call `AbortController`', async t => {

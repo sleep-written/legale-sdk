@@ -1,7 +1,7 @@
 import type { FetchFunction, FetchResponse, LegaleFetchInject, LegaleFetchRequestOptions } from './interfaces/index.js';
 
 import { toJSONCamelCase, toJSONSnakeCase } from '@/to-json/index.js';
-import { FailedFetchResponseError } from './failed-fetch-response.error.js';
+import { FailedFetchResponseError, type FailedFetchResponseErrorContext } from './failed-fetch-response.error.js';
 import { FailedFetchRequestError } from './failed-fetch-request.error.js';
 import { reTry } from '@/re-try/index.js';
 
@@ -107,7 +107,11 @@ export class LegaleFetch {
                 throw new FailedFetchResponseError(
                     resp.status,
                     resp.statusText ??
-                    'Unknown fetch error'
+                    'Unknown fetch error',
+                    {
+                        path,
+                        method: options?.method ?? 'get'
+                    }
                 );
             }
         });
@@ -115,15 +119,20 @@ export class LegaleFetch {
     
     fetchJSON(path: string, options?: LegaleFetchRequestOptions): Promise<any> {
         return reTry(options?.retries ?? 0, async () => {
+            const context: FailedFetchResponseErrorContext = {
+                path,
+                method: options?.method ?? 'get',
+            };
+
             const resp = await this.#executeFetch(path, options);
             const json = await resp
                 .json()
-                .catch(err => {
+                .catch(cause => {
                     throw new FailedFetchResponseError(
                         resp.status,
                         `The json fetch response function has failed`,
-                        err
-                    )
+                        { ...context, cause }
+                    );
                 });
     
             if (!resp.ok) {
@@ -132,17 +141,18 @@ export class LegaleFetch {
                     json['message'] ??
                     json['details'] ??
                     resp.statusText ??
-                    'Unknown fetch error'
+                    'Unknown fetch error',
+                    context
                 );
             }
     
             try {
                 return this.#toJSONCamelCase(json);
-            } catch (err: any) {
+            } catch (cause: any) {
                 throw new FailedFetchResponseError(
                     resp.status,
                     'The function `toJSONCamelCase` has been failed',
-                    err
+                    { ...context, cause }
                 );
             }
         });
@@ -155,11 +165,15 @@ export class LegaleFetch {
             try {
                 const arr = await resp.arrayBuffer();
                 return Buffer.from(arr);
-            } catch (err: any) {
+            } catch (cause: any) {
                 throw new FailedFetchResponseError(
                     resp.status,
                     'Cannot extract the buffer from response',
-                    err
+                    {
+                        path,
+                        method: options?.method ?? 'get',
+                        cause
+                    }
                 );
             }
         });

@@ -13,7 +13,10 @@ const legaleFetch: LegaleFetchObject = {
             }
 
             default: {
-                throw new FailedFetchResponseError(404, 'Path not found');
+                throw new FailedFetchResponseError(404, 'Path not found', {
+                    path,
+                    method: options?.method ?? 'get'
+                });
             }
         }
     },
@@ -28,7 +31,10 @@ const legaleFetch: LegaleFetchObject = {
             }
 
             default: {
-                throw new FailedFetchResponseError(404, 'Path not found');
+                throw new FailedFetchResponseError(404, 'Path not found', {
+                    path,
+                    method: options?.method ?? 'get'
+                });
             }
         }
     },
@@ -146,7 +152,10 @@ const legaleFetch: LegaleFetchObject = {
             }
 
             default: {
-                throw new FailedFetchResponseError(404, 'Path not found');
+                throw new FailedFetchResponseError(404, 'Path not found', {
+                    path,
+                    method: options?.method ?? 'get'
+                });
             }
         }
     }

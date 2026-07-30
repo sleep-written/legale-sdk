@@ -34,7 +34,10 @@ test('Login with token → success', async t => {
 test('Login with token → failed', async t => {
     const legaleFetch = legaleFetchFactory({
         fetchJSON: () => Promise.reject(
-            new FailedFetchResponseError(401, 'Incorrect credentials')
+            new FailedFetchResponseError(401, 'Incorrect credentials', {
+                path: 'api/token',
+                method: 'post'
+            })
         )
     });
     
